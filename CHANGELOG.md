@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+## [0.3.2] – 2026-12-26
+
+- **Yeni uygulama simgesi biçimi:** bütün Renstek uygulamalarının simgesi aynı yuvarlak köşeli biçimde
+
 ## [0.3.1] – 2026-12-26
 
 - Sağ tıklayınca Microsoft Edge menüsü açılmıyor. Adres kutusunda kes, kopyala, yapıştır için kalır.
