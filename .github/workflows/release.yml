@@ -1,0 +1,97 @@
+# CHANGELOG.md'deki en yeni sürüm için GitHub Release oluşturur (yoksa)
+# ve son sürüme Windows kurulum dosyasını (Tauri) derleyip ekler.
+# Release, o sürümün son commit'ine etiketlenir; notlar CHANGELOG'daki bölümden alınır.
+name: Release
+
+# Şimdilik yalnız elle: Actions → Release → Run workflow. İlk sürüm Windows'ta denendikten sonra
+# main'e gönderimde çalışması için buraya push tetikleyicisi eklenir.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      ver: ${{ steps.need.outputs.ver }}
+      need: ${{ steps.need.outputs.need }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Eksik sürümler için release oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          name="${GITHUB_REPOSITORY#*/}"
+          short="${name#renstek-}"
+          if [ "$short" = server ]; then title="Renstek Server"; else title="Renstek ${short^}"; fi
+          ver() { grep -m1 -oP '^## \[\K[0-9][0-9.]*(?=\])' || true; }
+          latest="$(ver < CHANGELOG.md)"
+          # yalnız en yeni sürüm: silinen eski yayınlar yeniden oluşturulmaz
+          for v in "$latest"; do
+            if gh release view "v$v" >/dev/null 2>&1; then echo "v$v zaten var"; continue; fi
+            # sürüm numaraları yeniden düzenlendiğinde eski sürümlerin commit'leri bu dosyada
+            target="$(awk -v v="$v" '$1 == v { print $2; exit }' .github/surum-commitleri.txt 2>/dev/null || true)"
+            [ -z "$target" ] || git cat-file -e "$target^{commit}" 2>/dev/null || target=""
+            [ -n "$target" ] || for c in $(git rev-list HEAD); do
+              if [ "$(git show "$c:CHANGELOG.md" 2>/dev/null | ver)" = "$v" ]; then target="$c"; break; fi
+            done
+            [ -n "$target" ] || target="$(git rev-parse HEAD)"
+            awk -v v="$v" 'index($0, "## [" v "]") == 1 { f = 1; next } /^## \[/ { f = 0 } f' CHANGELOG.md > notes.md
+            if [ -f index.html ]; then printf '\n---\n▶️ Canlı demo: https://%s.github.io/%s/\n' "${GITHUB_REPOSITORY_OWNER}" "$name" >> notes.md; fi
+            if [ "$v" = "$latest" ]; then latest_flag=--latest; else latest_flag=--latest=false; fi
+            if [ "$v" = "$latest" ]; then
+              gh release create "v$v" --target "$target" --title "$title v$v" --notes-file notes.md "$latest_flag"
+            elif ! gh release create "v$v" --target "$target" --title "$title v$v" --notes-file notes.md "$latest_flag"; then
+              # eski bir commit'e etiketlenemeyen geçmiş sürüm (ör. iş akışı dosyası farklı): atlanır, notları CHANGELOG'da
+              echo "::warning::v$v için release oluşturulamadı, atlandı"; continue
+            fi
+            echo "v$v oluşturuldu → ${target:0:7}"
+          done
+      - name: Uygulama dosyası gerekiyor mu?
+        id: need
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: renstek-launcher-VER-setup.exe
+        run: |
+          set -euo pipefail
+          ver="$(grep -m1 -oP '^## \[\K[0-9][0-9.]*(?=\])' CHANGELOG.md)"
+          asset="${ASSET//VER/$ver}"
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          if ! gh release view "v$ver" --json assets -q '.assets[].name' | grep -qx "$asset"; then
+            echo "need=true" >> "$GITHUB_OUTPUT"; echo "$asset derlenecek"
+          else echo "need=false" >> "$GITHUB_OUTPUT"; echo "$asset zaten var"; fi
+
+  # Windows kurulum dosyası (Tauri + NSIS) → release'e eklenir
+  windows:
+    needs: release
+    if: needs.release.outputs.need == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Derle
+        run: npx tauri build --bundles nsis --config "{\"version\":\"${{ needs.release.outputs.ver }}\"}"
+      - name: Release'e yükle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver="${{ needs.release.outputs.ver }}"
+          out="renstek-launcher-$ver-setup.exe"
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "$out"
+          gh release upload "v$ver" "$out" --clobber

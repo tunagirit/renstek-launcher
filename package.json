@@ -1,0 +1,7 @@
+{
+  "name": "renstek-launcher",
+  "private": true,
+  "description": "Renstek Launcher (Tauri)",
+  "scripts": { "tauri": "tauri" },
+  "devDependencies": { "@tauri-apps/cli": "^2" }
+}

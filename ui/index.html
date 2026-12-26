@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renstek Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><img src="icon.svg" alt=""><h1>renstek <span>launcher</span></h1><button class="link" id="srv" hidden></button></header>
+  <div class="msg" id="msg" role="status" hidden></div>
+  <section id="connect" hidden>
+    <h2>Sunucuya bağlan</h2>
+    <p>Uygulamalar işletmenizdeki Renstek Server'dan indirilir. Bu bilgisayar sunucuyla aynı ağda olmalı.</p>
+    <form id="form"><label for="addr">Sunucu adresi</label><div class="row"><input id="addr" placeholder="ör. 192.168.1.40" autocomplete="off" spellcheck="false"><button class="pri">Bağlan</button></div></form>
+    <button class="sec" id="scan">Ağda ara</button>
+    <div id="found"></div>
+  </section>
+  <section id="home" hidden>
+    <div id="self" class="self" hidden><span></span><button class="sec" data-a="self">Güncelle</button></div>
+    <h2>Bu bilgisayar</h2><div class="list" id="apps"></div>
+    <div id="phoneBox"><h2>Personel telefonları</h2><div class="list" id="phones"></div></div>
+    <h2>QR menü</h2><div class="list"><div class="app"><div class="t"><b>Renstek Menu</b><small>Misafirin telefonunda açılan menü; kurulum gerekmez</small></div><button class="sec" data-a="menu">Masa QR kodları</button></div></div>
+    <label class="check"><input type="checkbox" id="auto"><span>Bilgisayar açılınca arka planda başla ve yeni sürümleri bildir</span></label>
+  </section>
+  <footer id="ver"></footer>
+</main>
+<dialog id="dlg"></dialog>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
