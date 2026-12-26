@@ -9,7 +9,7 @@ const white = icon.replace('fill="#F26B1F"', 'fill="#fff"').replace(/stroke="#ff
 const pages = {
   sidebar: [191, 362, `${style}<body style="background:#F26B1F;color:#fff"><div style="left:24px;top:30px;width:62px">${white}</div>
     <div class="n" style="left:24px;top:112px;font-size:29px;line-height:1.08">renstek<br>launcher</div>
-    <div style="left:24px;bottom:24px;font-size:13px;line-height:1.7;font-weight:600">PMS<br>POS<br>Announce</div></body>`],
+    <div style="left:24px;bottom:24px;font-size:13px;line-height:1.7;font-weight:600">PMS<br>POS<br>Announce<br>PLCloud<br>ninedarter</div></body>`],
   header: [175, 66, `${style}<body style="background:#fff;color:#111827"><div style="left:10px;top:14px;width:38px">${icon}</div>
     <div class="n" style="left:57px;top:14px;font-size:18px;line-height:1.05">renstek<br><span style="color:#c94f08">launcher</span></div></body>`],
 };

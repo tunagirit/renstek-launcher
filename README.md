@@ -1,9 +1,14 @@
 # Renstek Launcher
 
 Renstek uygulamalarını tek yerden kuran, açan ve güncelleyen Windows programı (Rust, Tauri 2).
-Paketler internetten değil, işletmedeki **Renstek Server**'dan iner.
 
-- **PMS, POS, Announce:** kur, aç, güncelle. Uygulamalar launcher olmadan da açılır.
+- **PMS, POS:** kur, aç, güncelle. Paketler işletmedeki **Renstek Server**'dan, sunucu bağlı değilse GitHub yayınlarından iner.
+- **Announce:** yalnızca sunucudan kurulur.
+- **PLCloud, ninedarter:** GitHub yayınlarından kurulur. **PLCloudSim** tarayıcıda açılır.
+- **Launcher:** sunucudaki ve GitHub'daki sürümlerden yeni olanına kendi içinden güncellenir.
+
+Uygulamalar launcher olmadan da açılır.
+
 - **PMSM, POSM:** personel telefonu için indirme QR kodu.
 - **Menu:** masa QR kodları sayfasını açar.
 

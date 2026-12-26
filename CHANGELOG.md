@@ -1,5 +1,17 @@
 # Değişiklik Günlüğü
 
+## [0.2.0] – 2026-12-26
+
+### Eklenenler
+- **Sunucusuz kullanım:** bağlanma ekranı atlanabilir; PMS ve POS o zaman internetten kurulur. Sunucuya sonradan da bağlanılabilir
+- **PLCloud ve ninedarter:** internetten kurulur, açılır ve güncellenir. **PLCloudSim** tarayıcıda açılır
+- **Güncellemeleri denetle:** Launcher kendi yeni sürümünü sunucuda ve internette arar, içinden güncellenir
+- İnternetten inen dosya kurulmadan önce SHA-256 özetiyle doğrulanır
+- Uygulama ikonları
+
+### Değişenler
+- Kurulum Renstek görünümünde; Inter ve Space Grotesk yazı tipleri programın içinde
+
 ## [0.1.0] – 2026-12-26
 
 ### Eklenenler
