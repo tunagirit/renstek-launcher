@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+## [0.3.1] – 2026-12-26
+
+- Sağ tıklayınca Microsoft Edge menüsü açılmıyor. Adres kutusunda kes, kopyala, yapıştır için kalır.
+
 ## [0.3.0] – 2026-12-26
 
 ### Eklenenler

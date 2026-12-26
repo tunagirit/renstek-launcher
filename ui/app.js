@@ -1,6 +1,8 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = window.__TAURI__, invoke = T.core.invoke;
+// WebView2'nin (Edge) sağ tık menüsü açılmasın; yazı alanında kes/kopyala/yapıştır için kalır
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input:not([type=checkbox]), textarea')) e.preventDefault(); });
 let S = null, busy = null, pct = 0, choosing = false, turn = 0;
 
 function msg(text, err) { $('#msg').hidden = !text; $('#msg').textContent = text || ''; $('#msg').classList.toggle('err', !!err); }
