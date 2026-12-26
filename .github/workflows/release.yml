@@ -3,10 +3,14 @@
 # Release, o sürümün son commit'ine etiketlenir; notlar CHANGELOG'daki bölümden alınır.
 name: Release
 
-# Şimdilik yalnız elle: Actions → Release → Run workflow. İlk sürüm Windows'ta denendikten sonra
-# main'e gönderimde çalışması için buraya push tetikleyicisi eklenir.
+# Yalnız elle: Actions → Release → Run workflow. Sürüm boş bırakılırsa CHANGELOG'daki en yeni sürüm yayımlanır.
 on:
   workflow_dispatch:
+    inputs:
+      surum:
+        description: "Sürüm (ör. 0.1.0; boşsa en yenisi)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -24,6 +28,7 @@ jobs:
       - name: Eksik sürümler için release oluştur
         env:
           GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ inputs.surum }}
         run: |
           set -euo pipefail
           name="${GITHUB_REPOSITORY#*/}"
@@ -31,8 +36,10 @@ jobs:
           if [ "$short" = server ]; then title="Renstek Server"; else title="Renstek ${short^}"; fi
           ver() { grep -m1 -oP '^## \[\K[0-9][0-9.]*(?=\])' || true; }
           latest="$(ver < CHANGELOG.md)"
-          # yalnız en yeni sürüm: silinen eski yayınlar yeniden oluşturulmaz
-          for v in "$latest"; do
+          # yalnız istenen sürüm (boşsa en yenisi): silinen eski yayınlar yeniden oluşturulmaz
+          want="${SURUM:-$latest}"
+          grep -qF "## [$want]" CHANGELOG.md || { echo "::error::CHANGELOG'da $want yok"; exit 1; }
+          for v in "$want"; do
             if gh release view "v$v" >/dev/null 2>&1; then echo "v$v zaten var"; continue; fi
             # sürüm numaraları yeniden düzenlendiğinde eski sürümlerin commit'leri bu dosyada
             target="$(awk -v v="$v" '$1 == v { print $2; exit }' .github/surum-commitleri.txt 2>/dev/null || true)"
@@ -47,8 +54,7 @@ jobs:
             if [ "$v" = "$latest" ]; then
               gh release create "v$v" --target "$target" --title "$title v$v" --notes-file notes.md "$latest_flag"
             elif ! gh release create "v$v" --target "$target" --title "$title v$v" --notes-file notes.md "$latest_flag"; then
-              # eski bir commit'e etiketlenemeyen geçmiş sürüm (ör. iş akışı dosyası farklı): atlanır, notları CHANGELOG'da
-              echo "::warning::v$v için release oluşturulamadı, atlandı"; continue
+              echo "::error::v$v için release oluşturulamadı"; exit 1
             fi
             echo "v$v oluşturuldu → ${target:0:7}"
           done
@@ -57,9 +63,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ASSET: renstek-launcher-VER-setup.exe
+          SURUM: ${{ inputs.surum }}
         run: |
           set -euo pipefail
-          ver="$(grep -m1 -oP '^## \[\K[0-9][0-9.]*(?=\])' CHANGELOG.md)"
+          ver="${SURUM:-$(grep -m1 -oP '^## \[\K[0-9][0-9.]*(?=\])' CHANGELOG.md)}"
           asset="${ASSET//VER/$ver}"
           echo "ver=$ver" >> "$GITHUB_OUTPUT"
           if ! gh release view "v$ver" --json assets -q '.assets[].name' | grep -qx "$asset"; then
@@ -76,6 +83,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.ver }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
