@@ -1,5 +1,11 @@
 # Değişiklik Günlüğü
 
+## [0.3.0] – 2026-12-26
+
+### Eklenenler
+- **Announce internetten kurulur:** sunucu gerekmez
+- Sunucuda paketi olmayan işletme uygulaması internetten kurulur
+
 ## [0.2.0] – 2026-12-26
 
 ### Eklenenler

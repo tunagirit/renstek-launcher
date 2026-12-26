@@ -66,13 +66,14 @@ mod tests {
         assert_eq!((p.version.as_str(), p.file_version.as_str(), p.sha256.as_deref()), ("0.3.1", "0.0.5", Some("ab")));
         assert!(pick("x", "baska", &v).is_none());   // başka deponun adresi alınmaz
         assert_eq!(file_version("ninedarter-windows-setup.exe"), None);
+        assert_eq!(file_version("Renstek.Announce_0.1.0_x64-setup.exe").unwrap(), "0.1.0");
         assert_eq!(file_version("renstek-pms-0.9.2-setup.exe").unwrap(), "0.9.2");
     }
     /// İnternet ister: cargo test -- --ignored
     #[tokio::test]
     #[ignore]
     async fn real_releases() {
-        for (id, repo) in [("plcloud", "plcloud"), ("ninedarter", "ninedarter"), ("pms", "renstek-pms"), ("pos", "renstek-pos")] {
+        for (id, repo) in [("plcloud", "plcloud"), ("ninedarter", "ninedarter"), ("pms", "renstek-pms"), ("pos", "renstek-pos"), ("announce", "renstek-announce")] {
             let mut p = latest(id, repo).await.unwrap().unwrap();
             println!("{id} {} (dosya {}) {} {:?}", p.version, p.file_version, p.size, p.sha256);
             assert!(p.sha256.is_some());

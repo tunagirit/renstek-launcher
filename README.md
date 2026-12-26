@@ -2,8 +2,7 @@
 
 Renstek uygulamalarını tek yerden kuran, açan ve güncelleyen Windows programı (Rust, Tauri 2).
 
-- **PMS, POS:** kur, aç, güncelle. Paketler işletmedeki **Renstek Server**'dan, sunucu bağlı değilse GitHub yayınlarından iner.
-- **Announce:** yalnızca sunucudan kurulur.
+- **PMS, POS, Announce:** kur, aç, güncelle. Paketler işletmedeki **Renstek Server**'dan, sunucu bağlı değilse ya da onda paket yoksa GitHub yayınlarından iner.
 - **PLCloud, ninedarter:** GitHub yayınlarından kurulur. **PLCloudSim** tarayıcıda açılır.
 - **Launcher:** sunucudaki ve GitHub'daki sürümlerden yeni olanına kendi içinden güncellenir.
 

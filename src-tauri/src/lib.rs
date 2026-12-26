@@ -14,12 +14,12 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 
-/// product: Windows'taki kurulum kaydının adı. office: işletme uygulaması (sunucudan gelir). repo boşsa yalnızca sunucudan kurulur.
+/// product: Windows'taki kurulum kaydının adı. office: işletme uygulaması (sunucudan gelir). Sunucuda paketi yoksa o da internetten gelir.
 struct App { id: &'static str, name: &'static str, desc: &'static str, product: &'static str, bin: &'static str, repo: &'static str, office: bool }
 const APPS: [App; 5] = [
     App { id: "pms", name: "Renstek PMS", desc: "Otel yönetimi ve resepsiyon", product: "Renstek PMS", bin: "renstek-pms", repo: "renstek-pms", office: true },
     App { id: "pos", name: "Renstek POS", desc: "Restoran ve bar kasası", product: "Renstek POS", bin: "renstek-pos", repo: "renstek-pos", office: true },
-    App { id: "announce", name: "Renstek Announce", desc: "Saatli zil ve anons", product: "Renstek Announce", bin: "renstek-announce", repo: "", office: true },
+    App { id: "announce", name: "Renstek Announce", desc: "Saatli zil ve anons", product: "Renstek Announce", bin: "renstek-announce", repo: "renstek-announce", office: true },
     App { id: "plcloud", name: "PLCloud", desc: "PLC programlama", product: "PLCloud", bin: "plcloud", repo: "plcloud", office: false },
     App { id: "ninedarter", name: "ninedarter", desc: "Dart skor tablosu", product: "ninedarter", bin: "ninedarter", repo: "ninedarter", office: false },
 ];
@@ -94,10 +94,11 @@ async fn status(app: AppHandle, st: State<'_, St>, ask: Ask) -> Result<Value, St
 
 async fn state_json(app: &AppHandle, st: &St, ask: Ask) -> Value {
     let (server, skipped) = { let c = st.cfg.lock().unwrap(); (c.server.clone(), c.skipped) };
-    let local = async { if server.is_empty() { (vec![], None) } else { match fetch(&server).await { Ok(l) => (l, None), Err(e) => (vec![], Some(e)) } } };
-    let from_server = |a: &App| a.repo.is_empty() || (a.office && !server.is_empty());
+    let (list, error) = if server.is_empty() { (vec![], None) } else { match fetch(&server).await { Ok(l) => (l, None), Err(e) => (vec![], Some(e)) } };
+    // sunucuya ulaşılamıyorsa işletme uygulamaları internetten alınmaz: sunucudan yeni bir sürüm kurulmasın
+    let from_server = |a: &App| a.office && !server.is_empty() && (error.is_some() || best(&list, a.id, "windows").is_some());
     let online = futures_util::future::join_all(APPS.iter().map(|a| { let skip = from_server(a); async move { if skip { Some(Ok(None)) } else { web(st, a.id, a.repo, ask).await } } }));
-    let (((list, error), online), me) = futures_util::future::join(futures_util::future::join(local, online), web(st, "launcher", SELF_REPO, ask)).await;
+    let (online, me) = futures_util::future::join(online, web(st, "launcher", SELF_REPO, ask)).await;
     let found = tauri::async_runtime::spawn_blocking(|| APPS.iter().map(|a| system::installed(a.product, a.bin).map(|i| { let r = system::running(&i.exe); (i.version, r) })).collect::<Vec<_>>())
         .await.unwrap_or_default();
     let apps: Vec<Value> = APPS.iter().zip(online).enumerate().map(|(i, (a, w))| {
@@ -106,8 +107,7 @@ async fn state_json(app: &AppHandle, st: &St, ask: Ask) -> Value {
         let update = matches!((&inst, &p), (Some((v, _)), Some(p)) if net::newer(&p.file_version, v));
         // kurulu olan bu paketse yayının numarası gösterilir (eski dosyalarda ikisi farklı)
         let shown = inst.as_ref().map(|(v, _)| match &p { Some(p) if p.file_version == *v => p.version.clone(), _ => v.clone() });
-        let note = if a.repo.is_empty() && server.is_empty() { Some("Kurmak için sunucuya bağlanın".to_string()) }
-            else if w.is_none() { Some("Sürüm denetleniyor…".into()) } else { w.and_then(Result::err) };
+        let note = if w.is_none() { Some("Sürüm denetleniyor…".to_string()) } else { w.and_then(Result::err) };
         json!({ "id": a.id, "name": a.name, "desc": a.desc, "office": a.office, "installed": shown, "running": inst.as_ref().is_some_and(|x| x.1),
                 "latest": p.as_ref().map(|p| &p.version), "size": p.as_ref().map(|p| p.size), "update": update, "note": note })
     }).collect();
@@ -155,10 +155,8 @@ async fn install(app: AppHandle, st: State<'_, St>, id: String, close: bool) -> 
     let is_open = move || system::installed(a.product, a.bin).map(|i| system::running(&i.exe)).unwrap_or(false);
     if !close && blocking(move || Ok(is_open())).await? { return Ok("acik".into()); }
     let server = st.server();
-    let p = if a.repo.is_empty() || (a.office && !server.is_empty()) {
-        if server.is_empty() { return Err("Bu uygulama yalnızca Renstek Server'dan kurulur. Önce sunucuya bağlanın.".into()); }
-        best(&fetch(&server).await?, a.id, "windows").ok_or("Sunucuda bu uygulamanın Windows paketi yok")?.clone()
-    } else { web(&st, a.id, a.repo, Ask::Normal).await.unwrap_or(Ok(None))?.ok_or("Bu uygulamanın yayımlanmış Windows paketi yok")? };
+    let local = if a.office && !server.is_empty() { best(&fetch(&server).await?, a.id, "windows").cloned() } else { None };
+    let p = match local { Some(p) => p, None => web(&st, a.id, a.repo, Ask::Normal).await.unwrap_or(Ok(None))?.ok_or("Bu uygulamanın yayımlanmış Windows paketi yok")? };
     let file = std::env::temp_dir().join(format!("renstek-{}-{}-setup.exe", a.id, p.version));
     download(&app, &p, &file).await?;
     let (f2, want) = (file.clone(), p.file_version.clone());
