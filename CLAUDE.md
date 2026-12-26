@@ -10,7 +10,7 @@ Bu kural Renstek'in tüm projelerinde geçerlidir. Her yayında kendiliğinden u
 
 Akış: `0.1.0` → `0.1.1` / `0.1.2` (düzeltmeler) → `0.2.0` (yeni özellik) → `0.2.1` (düzeltmeler)
 
-Bu projenin bugünkü numarası: `0.3.2`
+Bu projenin bugünkü numarası: `0.4.0`
 
 # Yayın düzeni
 

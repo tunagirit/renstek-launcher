@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## [0.4.0] – 2026-12-26
+
+### Eklenenler
+- **PLCloudSim artık uygulama olarak kurulur:** tarayıcıda açılmaz; öteki uygulamalar gibi Launcher'dan kurulur, açılır ve güncellenir
+
 ## [0.3.2] – 2026-12-26
 
 - **Yeni uygulama simgesi biçimi:** bütün Renstek uygulamalarının simgesi aynı yuvarlak köşeli biçimde

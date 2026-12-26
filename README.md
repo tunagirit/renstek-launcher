@@ -38,7 +38,7 @@
 ### ✨ Highlights
 | | |
 |---|---|
-| 📦 **One place** | **PMS**, **POS**, **Announce**, **PLCloud** and **ninedarter**: install, open and update with one button. **PLCloudSim** opens in the browser. |
+| 📦 **One place** | **PMS**, **POS**, **Announce**, **PLCloud**, **PLCloudSim** and **ninedarter**: install, open and update with one button. |
 | 🖥️ **Works with Renstek Server** | Apps come from the business's own [Renstek Server](https://github.com/tunagirit/renstek-server). No server? They come from the internet. |
 | 🔄 **Updates in one hand** | Apps that the Launcher looks after stop updating themselves. Remove the Launcher and they take over again. |
 | 🛡️ **Verified files** | Downloads are checked with SHA-256 before anything is installed. |
@@ -60,7 +60,7 @@ Download `renstek-launcher-<version>-setup.exe` from [Releases](../../releases/l
 ### ✨ Öne çıkanlar
 | | |
 |---|---|
-| 📦 **Tek yer** | **PMS**, **POS**, **Announce**, **PLCloud** ve **ninedarter**: tek düğmeyle kur, aç, güncelle. **PLCloudSim** tarayıcıda açılır. |
+| 📦 **Tek yer** | **PMS**, **POS**, **Announce**, **PLCloud**, **PLCloudSim** ve **ninedarter**: tek düğmeyle kur, aç, güncelle. |
 | 🖥️ **Renstek Server ile çalışır** | Uygulamalar işletmedeki [Renstek Server](https://github.com/tunagirit/renstek-server)'dan gelir. Sunucu yoksa internetten iner. |
 | 🔄 **Güncelleme tek elden** | Launcher'ın baktığı uygulamalar kendi kendini güncellemez. Launcher kaldırılırsa bu özellik geri gelir. |
 | 🛡️ **Doğrulanmış dosyalar** | İnen her dosya kurulmadan önce SHA-256 ile denetlenir. |

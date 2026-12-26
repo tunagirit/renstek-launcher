@@ -73,7 +73,7 @@ mod tests {
     #[tokio::test]
     #[ignore]
     async fn real_releases() {
-        for (id, repo) in [("plcloud", "plcloud"), ("ninedarter", "ninedarter"), ("pms", "renstek-pms"), ("pos", "renstek-pos"), ("announce", "renstek-announce")] {
+        for (id, repo) in [("plcloud", "plcloud"), ("plcloudsim", "plcloudsim"), ("ninedarter", "ninedarter"), ("pms", "renstek-pms"), ("pos", "renstek-pos"), ("announce", "renstek-announce")] {
             let mut p = latest(id, repo).await.unwrap().unwrap();
             println!("{id} {} (dosya {}) {} {:?}", p.version, p.file_version, p.size, p.sha256);
             assert!(p.sha256.is_some());

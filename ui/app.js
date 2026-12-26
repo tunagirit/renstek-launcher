@@ -14,7 +14,6 @@ function appRow(a) {
   return `<div class="app"><img src="apps/${a.id}.svg" alt=""><div class="t"><b>${esc(a.name)}</b><small>${info}</small>${a.note ? `<small>${esc(a.note)}</small>` : ''}${a.update ? `<small class="new">Yeni sürüm: v${esc(a.latest)}</small>` : ''}
     ${busy === a.id ? `<small id="prog">${pct < 100 ? `İndiriliyor… %${pct}` : 'Kuruluyor…'}</small><progress max="100" ${pct < 100 ? `value="${pct}"` : ''}></progress>` : ''}</div><div class="btns">${btn}</div></div>`;
 }
-const SIM = `<div class="app"><img src="apps/plcloudsim.svg" alt=""><div class="t"><b>PLCloudSim</b><small>Sanal PLC · tarayıcıda açılır, kurulum gerekmez</small></div><button class="sec" data-a="sim">Aç</button></div>`;
 function render() {
   const conn = choosing || (!S.server && !S.skipped);
   $('#connect').hidden = !conn; $('#home').hidden = conn;
@@ -26,7 +25,7 @@ function render() {
   $('#ver').textContent = 'Renstek Launcher v' + S.version;
   if (conn) return;
   $('#apps').innerHTML = S.apps.filter(a => a.office).map(appRow).join('');
-  $('#more').innerHTML = S.apps.filter(a => !a.office).map(a => appRow(a) + (a.id === 'plcloud' ? SIM : '')).join('');
+  $('#more').innerHTML = S.apps.filter(a => !a.office).map(appRow).join('');
   $('#menuBox').hidden = !S.server;
   $('#phoneBox').hidden = !S.phones.length;
   $('#phones').innerHTML = S.phones.map(p => `<div class="app"><div class="t"><b>${esc(p.name)}</b><small>${esc(p.desc)} · Android · v${esc(p.version)}</small></div><button class="sec" data-a="phone" data-id="${p.id}">QR kod</button></div>`).join('');
@@ -66,7 +65,6 @@ document.addEventListener('click', async e => {
   try {
     if (b.dataset.a === 'install') await install(id);
     if (b.dataset.a === 'open') { await invoke('open_app', { id }); setTimeout(refresh, 2500); }
-    if (b.dataset.a === 'sim') await invoke('browse', { page: 'plcloudsim' });
     if (b.dataset.a === 'menu') await invoke('browse', { page: 'menu-qr' });
     if (b.dataset.a === 'server') await connect(b.dataset.url);
     if (b.dataset.a === 'self') { busy = 'launcher'; pct = 0; msg(''); render(); await invoke('update_self'); }

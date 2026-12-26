@@ -16,11 +16,12 @@ use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder
 
 /// product: Windows'taki kurulum kaydının adı. office: işletme uygulaması (sunucudan gelir). Sunucuda paketi yoksa o da internetten gelir.
 struct App { id: &'static str, name: &'static str, desc: &'static str, product: &'static str, bin: &'static str, repo: &'static str, office: bool }
-const APPS: [App; 5] = [
+const APPS: [App; 6] = [
     App { id: "pms", name: "Renstek PMS", desc: "Otel yönetimi ve resepsiyon", product: "Renstek PMS", bin: "renstek-pms", repo: "renstek-pms", office: true },
     App { id: "pos", name: "Renstek POS", desc: "Restoran ve bar kasası", product: "Renstek POS", bin: "renstek-pos", repo: "renstek-pos", office: true },
     App { id: "announce", name: "Renstek Announce", desc: "Saatli zil ve anons", product: "Renstek Announce", bin: "renstek-announce", repo: "renstek-announce", office: true },
     App { id: "plcloud", name: "PLCloud", desc: "PLC programlama", product: "PLCloud", bin: "plcloud", repo: "plcloud", office: false },
+    App { id: "plcloudsim", name: "PLCloudSim", desc: "Sanal PLC, PLCloud ile çalışır", product: "PLCloudSim", bin: "PLCloudSim", repo: "plcloudsim", office: false },
     App { id: "ninedarter", name: "ninedarter", desc: "Dart skor tablosu", product: "ninedarter", bin: "ninedarter", repo: "ninedarter", office: false },
 ];
 const SELF_REPO: &str = "renstek-launcher";
@@ -196,7 +197,6 @@ fn set_autostart(on: bool) -> Result<(), String> { system::set_autostart(on) }
 /// Tarayıcıda sayfa açar; yalnızca bilinen sayfalar
 #[tauri::command]
 fn browse(st: State<'_, St>, page: String) -> Result<(), String> {
-    if page == "plcloudsim" { return system::browse("https://tunagirit.github.io/plcloudsim/"); }
     let path = match page.as_str() { "home" => "/", "menu-qr" => "/renstek-menu/qr.html", _ => return Err("Bilinmeyen sayfa".into()) };
     system::browse(&format!("{}{path}", st.server()))
 }
